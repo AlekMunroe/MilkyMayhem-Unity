@@ -161,6 +161,7 @@ The component is under `Main Camera` on the player's `ThrowOrigin` object.
 - Placed crates have their controlled bouncing disabled.
 - New crates ignore collisions with the player and other spawned crates.
 - Throwing is blocked while paused or while UI is being used.
+- A tutorial hint is shown if the player doesnt throw milk in a set amount of time after leaving the milk store.
 
 The throw and placement settings currently work for testing but still need balancing in the final world.
 
@@ -184,6 +185,9 @@ It currently includes:
 - Breaking ont he bounce after the maximum bounce count.
 - Checkpoints do not break crates
 - 3D throwing and breaking audio
+- Seperate default broken visual objects
+- Broken visuals face up for the animation
+- Placed crates dont use the bouncing system
 
 `MilkCrate` is the only owner of the projectile lifetime.   MilkThrowing` doesnt schedule crates to be destroyed.
 
@@ -206,6 +210,8 @@ It currently:
 - Exposes `CheckpointSearchArea` to the compass UI
 
 The checkpoint Collider must have `Is Trigger` enabled. The default visual, success visual, failed visual, AudioSource, audio clips, landing point and search area should all be assigned on the prefab. The default visual is shown before the delivery and hides along with the success or failed visual being enabled.
+
+Milk deliveries no longer check the crates impact speed.
 
 ## GameManager
 
@@ -256,7 +262,7 @@ The round will finish when every checkpoint is complete or the time left reaches
 
 It saves the date, score, amount of completed deliveries, total deliveries, broken bottles, completion time and round number into PLayerPref with JSON using the `SavedRoundResults` key.
 
-Results are stored by the highest score. The results with the same score are sorted by the lowest completion time. The list can have a maximum of 50 games. The route number comes from the `CheckpointRoute`.
+Results are stored by the latest game. The dates are formatted in `dd/MM/yyyy HH:mm`. The list can have a maximum of 50 games. The route number is saved from the `CheckpointRoute`.
 
 ## ScoresMenuController
 
@@ -324,6 +330,22 @@ It uses a trigger SphereCollider to detect if the player is inside the search ar
 
 The compass UI hides while the player is inside the milk store. During gameplay, it points to the closest active checkpoint search area. When the player enters the search area, the compass stays visible and spins to show the player should search near their current area for the delivery location.
 
+The first time the player enters a search are, it calls `TutorialHintController` to show a hint to explain why the checkpoint compass is spinning.
+
+## TutorialHintController
+
+**Path:** `Assets/Scripts/UI/Tutorial/TutorialHintController.cs`
+
+**Editor Path:** `Assets/Scripts/UI/Tutorial/Editor/TutorialHintControllerEditor.cs`
+
+**Responsibility:** Shows the tutorial hints and saves when a hint has been shown.
+
+The controller is placed on the `Controllers` object. Other scripts can call a hint using:
+
+```
+TutorialHintController.Instance.ShowHint("Title", "Description", "hint_name");
+```
+
 ## MilkStoreExitTrigger
 
 **Path:** `Assets/Scripts/Triggers/MilkStoreExitTrigger.cs`
@@ -382,12 +404,12 @@ This needs further testing becuase the knockback force is too powerful. The fina
 
 Cut health starts regenerating immediately after the player leaves the trigger.
 
-## VehicleRoute + VehicleMovement
+## TrafficCar
 
-**Path:** `Assets/Scripts/World/VehicleMovement/VehicleRoute.cs`
-**Path:** `Assets/Scripts/World/VehicleMovement/VehicleMovement.cs`
+**Path:** `Assets/Scripts/World/VehicleMovement/TrafficCar/TrafficCar.cs`
 
-**Notes:** All documentation can be found on [GitHub](https://github.com/AlekMunroe/Node-Based-Vehicle-Movement-System/blob/main/README.md).
+THe node based system is still in the project and has been replaced with this new TrafficCar system.
+**Notes:** The original documented version of the node based system can be found at [GitHub](https://github.com/AlekMunroe/Node-Based-Vehicle-Movement-System/blob/main/README.md).
 
 ## Development Tools
 
@@ -424,13 +446,13 @@ Do not use these files in new scripts or scenes. They should remain until the gr
 
 ### RestartTrigger
 
-**Path:** `Assets/Scripts/World/_Depreciated/RestartTrigger.cs`
+**Old Path:** `Assets/Scripts/World/_Depreciated/RestartTrigger.cs`
 
 **Responsibility:** Restarting the current scene when the player enters the trigger.
 
 It shows a five second countdown using TMP text and reloads the current scene. The countdown uses unscaled time so it can continue to work if the normal game has stopped.
 
-This is now depreciated
+This is now depreciated and deleted due to compile errors.
 
 ## Adding a Gameplay System
 

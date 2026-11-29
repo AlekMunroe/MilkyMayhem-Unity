@@ -24,6 +24,14 @@ public class MilkThrowing : MonoBehaviour
     [Tooltip("Optional: The script will search its parents then create PlayerController.Instance")]
     [SerializeField] private PlayerController playerController;
 
+    [Header("Tutorial")]
+    [SerializeField, Min(0f)] private float throwHintDelay = 20f;
+    private float throwHintTimer;
+    private bool isWaitingForFirstThrow;
+    private bool wasInMilkStore;
+
+    // Tutorial end
+
     private Rigidbody playerRigidbody;
     private Collider[] playerColliders;
     private float throwCooldown;
@@ -56,6 +64,8 @@ public class MilkThrowing : MonoBehaviour
         }
 
         playerColliders = playerController.GetComponentsInChildren<Collider>();
+
+        wasInMilkStore = playerController.IsInMilkStore;
     }
 
     private void OnApplicationFocus(bool focus)
@@ -76,6 +86,7 @@ public class MilkThrowing : MonoBehaviour
         }
 
         UpdateThrowing(mouse);
+        UpdateThrowTutorialHint();
     }
 
     /// <summary>
@@ -149,6 +160,9 @@ public class MilkThrowing : MonoBehaviour
 
         Rigidbody spawnedProjectile = Instantiate(projectilePrefab, projectileSpawnPoint, projectileRotation);
 
+        // The player has thrown
+        isWaitingForFirstThrow = false;
+
         IgnorePlayerCollisions(spawnedProjectile);
 
         // Get the players movement
@@ -214,6 +228,53 @@ public class MilkThrowing : MonoBehaviour
             {
                 Physics.IgnoreCollision(projectileCollider, playerCollider);
             }
+        }
+    }
+
+    /// <summary>
+    /// Show the throwing hint if no milk has been thrown
+    /// </summary>
+    private void UpdateThrowTutorialHint()
+    {
+        bool isCurrentlyInMilkStore = playerController.IsInMilkStore;
+
+        // Remember the player was in the milk store
+        if (isCurrentlyInMilkStore)
+        {
+            wasInMilkStore = true;
+            return;
+        }
+
+        // Start the timer when the player goes outside
+        if (wasInMilkStore)
+        {
+            wasInMilkStore = false;
+            throwHintTimer = 0f;
+            isWaitingForFirstThrow = true;
+        }
+
+        if (!isWaitingForFirstThrow)
+        {
+            return;
+        }
+
+        if(WorldController.isGamePaused || (GameManager.Instance != null && !GameManager.Instance.IsRoundRunning))
+        {
+            return;
+        }
+
+        throwHintTimer += Time.deltaTime;
+
+        if(throwHintTimer < throwHintDelay)
+        {
+            return;
+        }
+
+        isWaitingForFirstThrow = false;
+
+        if(TutorialHintController.Instance != null)
+        {
+            TutorialHintController.Instance.ShowHint("Throwing Milk", "Press the LEFT MOUSE BUTTON to throw a milk create.", "throw_milk");
         }
     }
 }

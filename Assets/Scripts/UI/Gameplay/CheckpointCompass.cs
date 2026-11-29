@@ -18,6 +18,12 @@ public class CheckpointCompass : MonoBehaviour
     [Tooltip("Use this if the compass image doesnt point up")]
     [SerializeField] private float imageRotationOffset;
 
+    //[Header("Tutorial")]
+    private bool wasPlayerInsideSearchArea;
+    private bool hasTriggeredSearchAreaHint;
+
+    // Tutorial end
+
     private void Start()
     {
         if(playerTransform == null && PlayerController.Instance != null)
@@ -62,6 +68,7 @@ public class CheckpointCompass : MonoBehaviour
     {
         if (!GameManager.Instance.IsRoundRunning)
         {
+            wasPlayerInsideSearchArea = false;
             SetCompassVisible(false);
 
             return;
@@ -71,12 +78,15 @@ public class CheckpointCompass : MonoBehaviour
 
         if(closestArea == null)
         {
+            wasPlayerInsideSearchArea = false;
             SetCompassVisible(false);
 
             return;
         }
 
         SetCompassVisible(true);
+
+        UpdateSearchAreaTutorialHint(playerInsideArea);
 
         if (playerInsideArea)
         {
@@ -163,6 +173,29 @@ public class CheckpointCompass : MonoBehaviour
         if(compassUI.activeSelf != visibility)
         {
             compassUI.SetActive(visibility);
+        }
+    }
+
+    /// <summary>
+    /// Show the tutorial hint when the player goes inside a search are and the compass spins
+    /// </summary>
+    /// <param name="playerInsideArea"></param>
+    private void UpdateSearchAreaTutorialHint(bool playerInsideArea)
+    {
+        bool justEnteredSearchArea = playerInsideArea && !wasPlayerInsideSearchArea;
+
+        wasPlayerInsideSearchArea = playerInsideArea;
+
+        if(!justEnteredSearchArea || hasTriggeredSearchAreaHint)
+        {
+            return;
+        }
+
+        hasTriggeredSearchAreaHint = true;
+
+        if(TutorialHintController.Instance != null)
+        {
+            TutorialHintController.Instance.ShowHint("Delivery Nearby", "The spinning compass means the delivery point is nearby. Search the surrounding area.", "spinning_compass");
         }
     }
 }

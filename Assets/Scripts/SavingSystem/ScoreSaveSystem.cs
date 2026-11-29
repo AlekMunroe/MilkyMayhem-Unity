@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Globalization;
 
 /// <summary>
 /// Save the final results when a round finishes
@@ -45,7 +46,7 @@ public class ScoreSaveSystem : MonoBehaviour
 
         collection.results.Add(result);
 
-        // Highest score - First
+        // most recent round - First
         SortResults(collection);
 
         // Stop the PlayerPrefs value from growing
@@ -87,18 +88,33 @@ public class ScoreSaveSystem : MonoBehaviour
         return collection;
     }
 
+    /// <summary>
+    /// Sorts the rounds from newest to oldest
+    /// </summary>
+    /// <param name="collection"></param>
     private static void SortResults(SavedRoundResultCollection collection)
     {
         collection.results.Sort((first, second) =>
         {
-            int scoreComparison = second.score.CompareTo(first.score);
+            bool firstDateValid = DateTime.TryParseExact(first.date, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime firstDate);
+            bool secondDateValid = DateTime.TryParseExact(second.date, "dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime secondDate);
 
-            if (scoreComparison != 0)
+            if(firstDateValid && secondDateValid)
             {
-                return scoreComparison;
+                return secondDate.CompareTo(firstDate);
             }
 
-            return first.completionTime.CompareTo(second.completionTime);
+            if (firstDateValid)
+            {
+                return -1;
+            }
+
+            if (secondDateValid)
+            {
+                return 1;
+            }
+
+            return 0;
         });
     }
 

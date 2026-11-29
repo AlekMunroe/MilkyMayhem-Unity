@@ -53,6 +53,13 @@ public class GameManager : MonoBehaviour
     public int BottlesBroken { get; private set; }
     public float CompletionTime => roundDuration - TimeRemaining;
 
+    [Header("Tutorial")]
+    [SerializeField, Min(0f)] private float deliveryHintDelay = 60f;
+    private float deliveryHintTimer;
+    private bool isWaitingForFirstDelivery;
+
+    // Tutorial end
+
     private void Awake()
     {
         if(Instance != null && Instance != this)
@@ -88,6 +95,7 @@ public class GameManager : MonoBehaviour
     void Update()
     {
         UpdateRoundTimer();
+        UpdateDeliveryTutorialHint();
     }
 
     /// <summary>
@@ -168,6 +176,9 @@ public class GameManager : MonoBehaviour
             return false;
         }
 
+        // The player has delivered, do not show hint
+        isWaitingForFirstDelivery = false;
+
         Score += Mathf.Max(0, scoreAmount);
         ScoreChanged?.Invoke(Score);
 
@@ -228,6 +239,9 @@ public class GameManager : MonoBehaviour
         HasRoundEnded = false;
         isRoundRunning = true;
 
+        deliveryHintTimer = 0f;
+        isWaitingForFirstDelivery = true;
+
         RoundStarted?.Invoke();
         TimeRemainingChanged?.Invoke(TimeRemaining);
     }
@@ -272,5 +286,30 @@ public class GameManager : MonoBehaviour
     public void CountBrokenBottles()
     {
         BottlesBroken++;
+    }
+
+    /// <summary>
+    /// Show a delivery hint if no checkpoint has been completed
+    /// </summary>
+    private void UpdateDeliveryTutorialHint()
+    {
+        if(!isRoundRunning || !isWaitingForFirstDelivery)
+        {
+            return;
+        }
+
+        deliveryHintDelay += Time.deltaTime;
+
+        if(deliveryHintDelay < deliveryHintDelay)
+        {
+            return;
+        }
+
+        isWaitingForFirstDelivery = false;
+
+        if(TutorialHintController.Instance != null)
+        {
+            TutorialHintController.Instance.ShowHint("Making Deliveries", "Follow the compass. When it spins, search nearby and throw milk into the delivery area", "delivery");
+        }
     }
 }

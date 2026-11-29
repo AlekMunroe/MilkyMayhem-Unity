@@ -78,6 +78,8 @@ The current designs are temporary and will be replaced when the final UI designs
 
 Crates entering checkpoints now comlete deliveries without checking the impact speed. The old high speed function has now been removed. Successful feedback still work but failed fields exist with no way to fail.
 
+The FX Magic Plane II is a temporary visual and the sounds are still temporary.
+
 **Next action:** Decide if we can fail deliveries in any way.
 
 ### Failed rounds are saved
@@ -89,16 +91,6 @@ Crates entering checkpoints now comlete deliveries without checking the impact s
 **Next action:** Decide if failed attempts should be stored separately or saved at all.
 
 ## Hazards
-
-### Car knockback needs balancing
-
-**Status:** Testing required
-
-`CarDamage` nor uses the cars forward direction and dot product threshold to detect the player from the front. The current knockback force is still too powerful.
-
-A vehicle movement system not exists and knockback now needs testing along with this.
-
-**Next action:** Add the cars movement system then test damage and knockback at different speeds and angles.
 
 ## Pause and Input
 
@@ -132,6 +124,14 @@ Head bobbing is visual but movement seems different near some wall edges.
 
 **Next action:** Compare movement with head bob set to zero and check if this is caused by the camera or the existing wall edge bug.
 
+### Tutorial hints need testing
+
+**Status:** In active development
+
+Tutorial hints have been added and need full testing through multiple playthroughs. Currently, tutorial hints interrupt each other and a hint queue needs to be implemented.
+
+**Next action:** Add a hint queue and complete multiple full playthroughs testing all the tutorial hints.
+
 ## Deprecated and Postponed Work
 
 - The old CharacterController player prefab and script are found under `_Depreciated` folders and must not be used for any scenes.
@@ -158,6 +158,6 @@ Head bobbing is visual but movement seems different near some wall edges.
 
 **Status:** Waiting for LOD models
 
-The frame rate drops when a large portion of the city is visible from a distance. The environment uses the full detail models at every distance.
+Static environment models have been marked correctly and culling has been baked. All models are still using full detail models and LOD models are still required.
 
 **Next action:** Setup LOD0, LOD1, and LOD2 models when the 3D designers provide them.

@@ -125,6 +125,9 @@ Use the existing folders and only create a new category when it is required:
 │   │   ├── Gameplay
 │   │   └── Menus
 │   └── World
+│   |   └── VehicleMovement
+|   |       ├── NodeBasedSystem
+│   │       └── TrafficCar
 └── Textures
     └── UI
 ```
@@ -132,6 +135,8 @@ Use the existing folders and only create a new category when it is required:
 Test scenes should go in `Assets/Scenes/_testing`. The gameplay prefabs belong in `Assets/Prefabs/Gameplay`. Mian menu scripts belong in `Assets/Scripts/MainMenu` and score saving scripts belong in `Assets/Scripts/SavingSystem`.
 
 Milk throwing, crate and checkpoint scripts belong in `Assets/Scripts/Throwable`. Trigger scripts belong in `Assets/Scripts/Triggers`. Checkpoint route prefabs should be in `Assets/Prefabs/Gameplay/CheckpointRoutes`. Development only scripts and prefabs belong in `_Dev` folders and should not be used as final player UI or gameplay content.
+
+Checkpoint route prefabs should be in `Assets/Prefabs/Gameplay/CheckpointRoutes`. The traffic route prefabs belong in `Assets/Prefabs/ObstacleCar`. 
 
 ## Depreciated Code and Assets
 
@@ -167,6 +172,8 @@ The C# filename and class name must match.
 - Rigidbody movement must be applied in `FixedUpdate`.
 - Use the Rigidbody's actual `linearVelocity` when changing movement momentum.
 - Movement must include values which can be tested and balanced.
+- Tutorial PlayerPrefs should use the prefix `tutorial_`.
+- Custom inspector scripts must be placed inside a dedicated `Editor` script next to the main script. This is so they are not included in the game build.
 
 ## Environment Setup
 Objects used by the player's ground and wall movement must:

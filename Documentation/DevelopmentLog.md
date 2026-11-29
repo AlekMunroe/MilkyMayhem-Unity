@@ -769,6 +769,66 @@ Improve the milk store, milk crate physics and optimise the game
 - Add more Car Traffic Routes.
 - Implement Roadwork Prefab. 
 
+## 18 November 2026
+
+### Aim
+Merging the latest changes and update the new models.
+
+### Work completed
+- Added Theo's latest changes to the `PlayerController`.
+- Updated the player prefab values with multiple tests.
+- Updated the wall movement so its momentum is refuxed over time whilst input can continue maintaining the movement.
+- Added a limit so input does not continue to increase the wall movement speed
+- Imported the `TrafficCar` system.
+- Moved the node based vehicle movement system into `Assets/Scripts/World/VehicleMovement/NodeBasedSystem`.
+- Set the milk throwing multiplier to `0.75`.
+- Imported the new models and added colliders.
+- Updated the car and milk crate prefabs with the new models.
+- Added the broken milk crate prefabs with the new models.
+- Added a broken milk animation using the milk shard model.
+- Updated `MilkCrate` so the broken visuals stay facing up.
+- Updated placed milk so bouncing is disabled without breaking immediately.
+
+### Testing
+- Tested `wallMomentumHalfLife` at multiple values.
+- Tested the broken milk animation at different crate rotations.
+- Tested the milk placement and placed milk no longer breaks easily.
+
+### Problems
+- The wall movement values still need more testing
+- The `TrafficCar` system doesnt have any documentation.
+- My node based vehicle movement system is still currently kept in the project but isnt being used.
+
+### Next steps
+- Test the traffic routes and car collision.
+- Continue testing the wall movement values and updating them until they work better
+- Continue testing the milk crate collisions and breaking behaviour.
+
+## 28 November 2026
+
+### Aim
+Fix the issues found in the latest project and create tutorial hints for new players.
+
+### Work completed
+- Fixed the duplicate `RestartTrigger` class.
+- Created a `TutorialHintCollider` script to handle the tutorial hint text, animations and PlayerPrefs.
+- Added a custom inspector button to clear all the tutorial PlayerPrefs.
+- Created hints for player movement, jumping, wall movement, throwing, delivery and the spinning compass.
+- Updated the landing point height so the milk crate models dont clip through the floor.
+- Updated the score list in the main menu to show the recent rounds first.
+
+### Testing
+- Confirmed all hints work and show only once.
+- Confirmed the score list shows from newest to oldest.
+
+### Problems
+- Hints can interrupt each other and a hint queue needs adding to the system.
+- The spinning compass has confused players and needs testing with the new updates.
+
+### Next steps
+- Add a tutorial hint queue so hints player after each other instead of interrupting.
+- Test all hints with playtesters.
+
 ## Entry Template
 
 ### Date and Feature

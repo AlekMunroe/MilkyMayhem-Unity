@@ -67,6 +67,7 @@ The CapsuleCollider should fit the standing player and be centred on the root ob
 - Perminant controls to disable features
 - Automatic mounting for small objects
 - Health based speed reduction and regeneration
+- A tutorial check for movement, jumping and wall movement
 
 ### Permanent Feature Controls
 
@@ -132,7 +133,7 @@ Horizontal look rotates the player. Vertical look rotates the camera's pivot. `W
 1. Give the search area a SphereCollider set to Trigger.
 1. Assign the route prefab to the `GameManager`.
 
-The compass will point to the closest checkpoint search area. It is hidden before the round starts and spions when the player is inside the checkpoint search area.
+The compass will point to the closest checkpoint search area. It is hidden before the round starts and spions when the player is inside the checkpoint search area. The first time this happens, a tutorial hint shows explaining why the compass is spinning.
 
 ## Milk Throwing Setup
 
@@ -148,6 +149,8 @@ Required setup:
 
 `MilkThrowing` ignores collisions with other spawned crates and the player. Crates which are thrown inherit some of the players current velocity before the throwing velocity is added. It also blocks input while paused, when the player is inside the milk store, while the cursor is unlocked or while UI is being used.
 
+After leaving the milk store a tutorial hint shows if the player does not throw milk after a set amount of time.
+
 ## Player UI Setup
 
 1. Add `PlayerUIController` to the gameplay UI controller object.
@@ -159,6 +162,19 @@ Required setup:
 
 The controller listens to the GameManager's events. The UI is hidden until the round starts. The timer flashes red when the low time warning starts.
 
+## Tutorial Hint Setup
+
+1. Keep `TutorialHintController` on the `Controllers` object.
+1. Assigned the disabled `TutorialHint` GameObject.
+1. Assign the TMP text title and description.
+1. Assign the legacy `Animation` for the tutorial hint popup.
+
+The visual GameObject can stay disabled when a hint is not being shown. When wanting to show a hint in any script, you can call:
+
+```
+TutorialHintController.Instance.ShowHint("Title", "Description", "hint_name");
+```
+
 ## World, Game and Pause Setup
 
 The gameplay scene should contain one enabled `Controllers` object with:
@@ -167,6 +183,7 @@ The gameplay scene should contain one enabled `Controllers` object with:
 - `GameManager` for route creation, checkpoint searching, score and the delivery progress
 - `BackgroundMusicController` for changing music between game states
 - Any UI controllers required by the scene.
+- `TutorialHintController` for showing tutorial hints.
 
 Assign the pause menu object to the `WorldController`. Assign the parent with the all the `MilkCheckpoint` object and the `RoundCompleteUI` to `GameManager.
 
@@ -228,3 +245,7 @@ Before committing player or scene changes, verify:
 - Milk crates break on the bounce after the maximum bounce count.
 - Hard impacts break the milk crates.
 - Impacting with a checkpoint does not break milk crates.
+- Placed milk crates dont break immediately.
+- Broken visuals show correcly and always face up.
+- Tutorial hints are only shown once.
+- Clearing tutorial PlayerPrefs allow the hints to be shown again.

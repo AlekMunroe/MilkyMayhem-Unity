@@ -130,6 +130,18 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private AnimationClip slideAnimClip;
     [SerializeField] private AnimationClip resetAnimClip; //Used to reset all animations to the default state
 
+    [Header("Tutorial")]
+    [SerializeField, Min(0f)] private float movementHintDelay = 10f;
+    private float movementHintTimer;
+    private bool isWaitingForFirstMovement = true;
+
+    [SerializeField, Min(0f)] private float jumpHintDelay = 5f;
+    private float jumpHintTimer;
+    private bool isWaitingForFirstJump;
+
+    private bool hasTriggeredWallClimbingHint;
+
+    // Tutorial end
 
     private Rigidbody playerRigidbody;
     private CapsuleCollider capsuleCollider;
@@ -199,6 +211,8 @@ public class PlayerController : MonoBehaviour
         }
 
         ReadMovementInput(keyboard);
+        UpdateMovementTutorialHint();
+        UpdateJumpTutorialHint(keyboard);
         UpdateSliding(keyboard);
         UpdateJumpTimers(keyboard);
 
@@ -458,9 +472,19 @@ public class PlayerController : MonoBehaviour
 
     public void SetMilkStoreMovement(bool enabled)
     {
+        bool wasInMilkStore = isInMilkStore;
+
         isInMilkStore = enabled;
 
         currentMovementSpeed = enabled ? milkStoreMovementSpeed : speed;
+
+        // Start check for the players first jump (tutorial)
+        if(wasInMilkStore && !isInMilkStore)
+        {
+            jumpHintTimer = 0f;
+
+            isWaitingForFirstJump = true;
+        }
     }
 
     /// <summary>
@@ -870,6 +894,8 @@ public class PlayerController : MonoBehaviour
 
         isWallClinging = true;
         wallClingTimer += Time.deltaTime;
+
+        UpdateWallClingTutorialHint();
     }
 
 
@@ -1161,6 +1187,88 @@ public class PlayerController : MonoBehaviour
     public CameraController GetCameraController()
     {
         return GetComponent<CameraController>();
+    }
+
+    /// <summary>
+    /// Show the movement hint if the player does not move.
+    /// </summary>
+    private void UpdateMovementTutorialHint()
+    {
+        if (!isWaitingForFirstMovement)
+        {
+            return;
+        }
+
+        // The player has moved, do not show the hint
+        if(movementInput.sqrMagnitude > 0.01f)
+        {
+            isWaitingForFirstMovement = false;
+            return;
+        }
+
+        movementHintTimer += Time.deltaTime;
+
+        if(movementHintTimer < movementHintDelay)
+        {
+            return;
+        }
+
+        isWaitingForFirstMovement = false;
+
+        if(TutorialHintController.Instance != null)
+        {
+            TutorialHintController.Instance.ShowHint("Movement", "Use WASD to walk around.", "movement");
+        }
+    }
+
+    /// <summary>
+    /// Show the jump hint if space is not pressed after leaving the milk store
+    /// </summary>
+    private void UpdateJumpTutorialHint(Keyboard keyboard)
+    {
+        if (!isWaitingForFirstJump)
+        {
+            return;
+        }
+
+        // The player has jumped, stop checking
+        if (keyboard.spaceKey.wasPressedThisFrame)
+        {
+            isWaitingForFirstJump = false;
+            return;
+        }
+
+        jumpHintTimer += Time.deltaTime;
+
+        if(jumpHintTimer < jumpHintDelay)
+        {
+            return;
+        }
+
+        isWaitingForFirstJump = false;
+
+        if(TutorialHintController.Instance != null)
+        {
+            TutorialHintController.Instance.ShowHint("Jumping", "Press SPACE to jump.", "jumping");
+        }
+    }
+
+    /// <summary>
+    /// Show the wall movement hint when the player first attaches to a wall
+    /// </summary>
+    private void UpdateWallClingTutorialHint()
+    {
+        if(hasTriggeredWallClimbingHint || isInMilkStore)
+        {
+            return;
+        }
+
+        hasTriggeredWallClimbingHint = true;
+
+        if(TutorialHintController.Instance != null)
+        {
+            TutorialHintController.Instance.ShowHint("Wall Movement", "Jump towards a wall to run along it. Press SPACE whilst on the wall to wall jump.", "wall_movement");
+        }
     }
 
     private void OnDestroy()
