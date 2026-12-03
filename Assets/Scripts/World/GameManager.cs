@@ -298,9 +298,9 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        deliveryHintDelay += Time.deltaTime;
+        deliveryHintTimer += Time.deltaTime;
 
-        if(deliveryHintDelay < deliveryHintDelay)
+        if(deliveryHintTimer < deliveryHintDelay)
         {
             return;
         }

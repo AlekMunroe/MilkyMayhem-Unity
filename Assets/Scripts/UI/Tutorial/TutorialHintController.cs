@@ -1,6 +1,7 @@
 using UnityEngine;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
 
 public class TutorialHintController : MonoBehaviour
 {
@@ -18,6 +19,22 @@ public class TutorialHintController : MonoBehaviour
     private Coroutine currentHintCoroutine;
 
     private const string TutorialPlayerPrefRegistry = "tutorial_registered_keys";
+    private readonly Queue<TutorialHint> hintQueue = new Queue<TutorialHint>();
+    private readonly HashSet<string> queuedHintKeys = new HashSet<string>();
+    
+    private class TutorialHint
+    {
+        public string Title { get; }
+        public string Description { get; }
+        public string PlayerPrefKey { get; }
+
+        public TutorialHint(string title, string description, string playerPrefKey)
+        {
+            Title = title;
+            Description = description;
+            PlayerPrefKey = playerPrefKey;
+        }
+    }
 
     private void Awake()
     {
@@ -58,16 +75,39 @@ public class TutorialHintController : MonoBehaviour
             return;
         }
 
-        // Enable and set the hint information
+        // Stop the same hint from adding multiple times
+        if (queuedHintKeys.Contains(playerPrefKey))
+        {
+            return;
+        }
+
+        TutorialHint newHint = new TutorialHint(title, description, playerPrefKey);
+
+        hintQueue.Enqueue(newHint);
+        queuedHintKeys.Add(playerPrefKey);
+
+        // Start immediately if no hints are playing
+        if(currentHintCoroutine == null)
+        {
+            PlayNextHint();
+        }
+    }
+
+    private void PlayNextHint()
+    {
+        if(hintQueue.Count == 0)
+        {
+            tutorialHintObject.SetActive(false);
+            return;
+        }
+
+        TutorialHint nextHint = hintQueue.Dequeue();
+        queuedHintKeys.Remove(nextHint.PlayerPrefKey);
+
         tutorialHintObject.SetActive(true);
 
-        hintTitle.text = title;
-        hintDescription.text = description;
-
-        if(currentHintCoroutine != null)
-        {
-            StopCoroutine(currentHintCoroutine);
-        }
+        hintTitle.text = nextHint.Title;
+        hintDescription.text = nextHint.Description;
 
         hintAnimation.Stop();
 
@@ -80,8 +120,8 @@ public class TutorialHintController : MonoBehaviour
         }
 
         // Mark the hint as seen
-        PlayerPrefs.SetInt(playerPrefKey, 1);
-        RegisterTutorialPlayerPref(playerPrefKey);
+        PlayerPrefs.SetInt(nextHint.PlayerPrefKey, 1);
+        RegisterTutorialPlayerPref(nextHint.PlayerPrefKey);
         PlayerPrefs.Save();
 
         currentHintCoroutine = StartCoroutine(WaitForHintAnimation());
@@ -98,6 +138,8 @@ public class TutorialHintController : MonoBehaviour
 
         currentHintCoroutine = null;
         tutorialHintObject.SetActive(false);
+
+        PlayNextHint();
     }
 
     /// <summary>
@@ -110,6 +152,9 @@ public class TutorialHintController : MonoBehaviour
             StopCoroutine(currentHintCoroutine);
             currentHintCoroutine = null;
         }
+
+        hintQueue.Clear();
+        queuedHintKeys.Clear();
 
         hintAnimation.Stop();
         tutorialHintObject.SetActive(false);

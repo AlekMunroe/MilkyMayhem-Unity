@@ -301,7 +301,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89fc2213484c0f7fa91afab418de3b26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MilkCheckpoint
-  maximumSafeDeliverySpeed: 10
   scoreValue: 100
   landingPoint: {fileID: 2896986038110958956}
   searchArea: {fileID: 3564076528631602510}
@@ -309,8 +308,8 @@ MonoBehaviour:
   successfulDeliveryVisual: {fileID: 1616788180757671913}
   failedDeliveryVisual: {fileID: 3771925117277649924}
   audioSource: {fileID: 4183966191187056144}
-  successfulDeliverySound: {fileID: 8300000, guid: f03294190d7229540be9c7ecf8bcecd6, type: 3}
-  failedDeliverySound: {fileID: 8300000, guid: 01f0b125f3846294dbdc2ef180aae012, type: 3}
+  successfulDeliverySound: {fileID: 8300000, guid: b4fda4e9187c58248be953d332797b0a, type: 3}
+  failedDeliverySound: {fileID: 8300000, guid: d96d58619764ac9458f057384f380ead, type: 3}
 --- !u!1 &8351454822107992766
 GameObject:
   m_ObjectHideFlags: 0

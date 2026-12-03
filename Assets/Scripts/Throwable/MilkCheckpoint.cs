@@ -4,7 +4,6 @@ public class MilkCheckpoint : MonoBehaviour
 {
 
     [Header("Delivery")]
-    [SerializeField, Min(0f)] private float maximumSafeDeliverySpeed = 10f;
     [SerializeField, Min(0)] private int scoreValue = 100;
     [SerializeField] private Transform landingPoint;
     [SerializeField] private CheckpointSearchArea searchArea;

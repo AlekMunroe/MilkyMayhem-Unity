@@ -274,7 +274,7 @@ public class MilkThrowing : MonoBehaviour
 
         if(TutorialHintController.Instance != null)
         {
-            TutorialHintController.Instance.ShowHint("Throwing Milk", "Press the LEFT MOUSE BUTTON to throw a milk create.", "throw_milk");
+            TutorialHintController.Instance.ShowHint("Throwing Milk", "Press the LEFT MOUSE BUTTON to throw a milk crate.", "throw_milk");
         }
     }
 }
